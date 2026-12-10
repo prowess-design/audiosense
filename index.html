@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Audiosense · Smart glasses for orientation and mobility</title>
+  <meta name="description" content="Audiosense is a pair of lightweight smart glasses that senses the space around you and tells you what's ahead through bone-conduction audio. Join the pilot or the waiting list.">
+  <meta name="theme-color" content="#05080e">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Audiosense · Walk with more awareness">
+  <meta property="og:description" content="Lightweight smart glasses that sense the space around you and tell you what's ahead through bone-conduction audio. Join the pilot.">
+  <meta property="og:image" content="assets/img/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/img/hero-1407.webp" imagesrcset="assets/img/hero-800.webp 800w, assets/img/hero-1407.webp 1407w" imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="assets/vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+
+  <script>
+    /* Runs before paint: pick the motion mode so the layout never jumps. */
+    (function () {
+      var d = document.documentElement;
+      d.classList.remove('no-js'); d.classList.add('js');
+      var saved = null;
+      try { saved = localStorage.getItem('audiosense-motion'); } catch (e) {}
+      var reduce = saved ? saved === 'reduced' : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      d.dataset.motion = reduce ? 'reduced' : 'full';
+      d.dataset.scan = reduce ? 'static' : 'scrolly';
+    })();
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "./assets/vendor/three/three.module.min.js" } }
+  </script>
+  <script src="assets/vendor/gsap/gsap.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
+  <script src="assets/vendor/lenis/lenis.min.js" defer></script>
+  <script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" data-header>
+    <div class="container site-header__inner">
+      <a class="logo" href="#top" aria-label="Audiosense, back to top">
+        <span class="logo__mark" aria-hidden="true"><span></span></span>
+        <span class="logo__word" aria-hidden="true">Audiosense</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#technology">Technology</a></li>
+          <li><a href="#design">Design</a></li>
+          <li><a href="#daily-life">Daily life</a></li>
+          <li><a href="#professionals">For professionals</a></li>
+          <li><a href="#safety">Safety</a></li>
+        </ul>
+        <a class="btn btn--primary site-nav__cta" href="#join" data-intent="pilot">Join the pilot</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <button class="motion-toggle" type="button" aria-pressed="false" data-motion-toggle>
+          <svg class="motion-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="mt-wave" d="M3 12h3l2.5-6 4 12 3-9 1.5 3H21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="mt-flat" d="M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="motion-toggle__label">Reduce motion</span>
+        </button>
+        <a class="btn btn--primary btn--sm site-header__cta" href="#join" data-intent="pilot">Join the pilot</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+          <span class="menu-toggle__bars" aria-hidden="true"><span></span><span></span></span>
+          <span class="menu-toggle__label">Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============ HERO + DEPTH SCAN ============ -->
+    <div class="scan" id="top">
+      <div class="scan__sticky">
+        <div class="scan__media">
+          <picture>
+            <source type="image/webp" srcset="assets/img/hero-800.webp 800w, assets/img/hero-1407.webp 1407w" sizes="100vw">
+            <img class="scan__photo" src="assets/img/hero-1407.jpg" width="1407" height="1072" fetchpriority="high" decoding="async"
+                 alt="An older woman with short grey hair walks along a canal street lined with bicycles. She smiles, holds a white cane and wears Audiosense smart glasses.">
+          </picture>
+          <canvas class="scan__canvas" aria-hidden="true"></canvas>
+          <div class="scan__shade" aria-hidden="true"></div>
+          <div class="scan__beam" aria-hidden="true"></div>
+        </div>
+
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="container hero__inner">
+            <h1 class="hero__title" id="hero-title">Walk with more <em class="accent">awareness.</em></h1>
+            <p class="hero__lead">Audiosense is a pair of lightweight smart glasses that senses the space around you and tells you what's ahead through bone-conduction audio. Your ears stay open to traffic and the people around you.</p>
+            <div class="hero__actions">
+              <a class="btn btn--primary btn--lg" href="#join" data-intent="pilot">
+                <span>Join the pilot</span>
+                <svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <a class="btn btn--ghost btn--lg" href="#join" data-intent="waitlist"><span>Join the waiting list</span></a>
+            </div>
+          </div>
+          <p class="hero__hint" aria-hidden="true"><span class="hero__hint-line"></span>Scroll to see a street in depth</p>
+        </section>
+
+        <section class="see" id="see" aria-labelledby="see-title">
+          <div class="container see__inner">
+            <div class="see__head">
+              <h2 class="see__title" id="see-title">Awareness at <em class="accent">every height.</em></h2>
+              <p class="see__lead">Most obstacles are not on the map. A parked bike, a low branch, an unexpected step: Audiosense is built to catch them and tell you in time to act.</p>
+            </div>
+            <ol class="zones" aria-label="Three heights the glasses watch">
+              <li class="zone zone--ground"><span class="zone__swatch" aria-hidden="true"></span><span class="zone__name">Ground level</span><span class="zone__text">Steps, kerbs and uneven paving.</span></li>
+              <li class="zone zone--body"><span class="zone__swatch" aria-hidden="true"></span><span class="zone__name">Body height</span><span class="zone__text">Parked bikes, poles and people.</span></li>
+              <li class="zone zone--head"><span class="zone__swatch" aria-hidden="true"></span><span class="zone__name">Head height</span><span class="zone__text">Low branches, signs and open shutters.</span></li>
+            </ol>
+            <figure class="see__still">
+              <img src="assets/img/depth-still.webp" width="1400" height="1067" loading="lazy" decoding="async"
+                   alt="The same street photo turned into a cloud of coloured points: the paving in teal, bikes and the walker in cyan, and branches overhead in violet.">
+            </figure>
+            <p class="see__note">Illustration made from a photograph. Not real sensor output.</p>
+          </div>
+          <p class="see__hud" aria-hidden="true"><span class="see__hud-dot"></span>Depth view</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============ WHAT IS AUDIOSENSE ============ -->
+    <section class="intro section" id="about" aria-labelledby="intro-title">
+      <div class="container">
+        <h2 class="sr-only" id="intro-title">What is Audiosense?</h2>
+        <p class="intro__statement" data-words>Navigation tools tell you where to go. <span class="accent">Audiosense is designed to tell you what is in the way.</span></p>
+        <p class="intro__body" data-reveal>By combining depth sensing, motion tracking and spatial audio in a frame that looks like ordinary eyewear, it aims to give blind and partially sighted people one more layer of awareness for getting around with confidence.</p>
+
+        <ul class="stats" data-reveal-group>
+          <li class="stat">
+            <span class="stat__value"><span class="sr-only">5</span><span aria-hidden="true" data-count="5">5</span></span>
+            <span class="stat__label">depth sensors around the frame</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value"><span class="sr-only">1,536</span><span aria-hidden="true" data-count="1536">1,536</span></span>
+            <span class="stat__label">depth readings per frame from a single 48&nbsp;×&nbsp;32 sensor</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value"><span class="sr-only">About 15 hertz</span><span aria-hidden="true">~<span data-count="15">15</span>&nbsp;Hz</span></span>
+            <span class="stat__label">live 3D mapping, shown in our prototype</span>
+          </li>
+          <li class="stat">
+            <span class="stat__value">On-device</span>
+            <span class="stat__label">core safety alerts run on the glasses</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ THREE BENEFITS ============ -->
+    <section class="benefits section" id="benefits" aria-labelledby="benefits-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <h2 class="section-title" id="benefits-title">One more layer of awareness.</h2>
+        </header>
+        <ul class="cards cards--3" data-reveal-group>
+          <li class="card card--benefit" data-spotlight>
+            <span class="card__num">01</span>
+            <svg class="card__icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="32" r="4" class="i-fill"/>
+              <path d="M16 30 L50 14 M16 32 H54 M16 34 L50 50" class="i-draw"/>
+              <path d="M44 11 a26 26 0 0 1 9 11" class="i-draw i-violet"/>
+              <path d="M56 26 a26 26 0 0 1 0 12" class="i-draw"/>
+              <path d="M53 42 a26 26 0 0 1 -9 11" class="i-draw i-teal"/>
+            </svg>
+            <h3 class="card__title">Know what's ahead.</h3>
+            <p class="card__text">Depth sensors watch the ground, your body height and head height, so steps, kerbs and low branches reach you as a spoken alert before you reach them.</p>
+          </li>
+          <li class="card card--benefit" data-spotlight>
+            <span class="card__num">02</span>
+            <svg class="card__icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <path d="M22 44c0 5 3 8 7 8s6-3 7-7c1-5 8-8 8-17a14 14 0 0 0-28 0" class="i-draw"/>
+              <path d="M24 28a6 6 0 0 1 12 0c0 4-4 5-4 9" class="i-draw"/>
+              <path d="M50 22a14 14 0 0 1 0 20" class="i-draw i-teal"/>
+              <path d="M56 16a22 22 0 0 1 0 32" class="i-draw i-teal"/>
+              <path d="M8 22a14 14 0 0 0 0 20" class="i-draw i-faint"/>
+            </svg>
+            <h3 class="card__title">Keep your ears free.</h3>
+            <p class="card__text">Bone-conduction audio gives you directions and warnings without blocking the sounds you rely on.</p>
+          </li>
+          <li class="card card--benefit" data-spotlight>
+            <span class="card__num">03</span>
+            <svg class="card__icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <path d="M6 30h52" class="i-draw"/>
+              <rect x="8" y="30" width="20" height="14" rx="6" class="i-draw"/>
+              <rect x="36" y="30" width="20" height="14" rx="6" class="i-draw"/>
+              <circle cx="32" cy="27" r="2.5" class="i-fill"/>
+              <rect x="40" y="6" width="14" height="20" rx="3" class="i-draw i-faint"/>
+              <path d="M37 4 L57 28" class="i-draw i-violet"/>
+            </svg>
+            <h3 class="card__title">Works without your phone.</h3>
+            <p class="card__text">The safety features run on the glasses themselves. The app adds GPS navigation, emergency calls and settings.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="how section" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <header class="section-head section-head--split" data-reveal>
+          <div>
+            <h2 class="section-title" id="how-title">From depth data to a spoken warning.</h2>
+          </div>
+          <p class="section-lead">Four steps turn raw distance readings into a short, useful sentence, all on the glasses.</p>
+        </header>
+
+        <div class="how__grid">
+          <div class="how__visual">
+            <div class="how__stage" data-glasses-stage>
+              <canvas class="how__canvas" aria-hidden="true"></canvas>
+              <div class="how__labels" aria-hidden="true">
+                <span class="tag3d tag3d--amber" data-label="step">Step down</span>
+                <span class="tag3d tag3d--amber" data-label="pole">Pole</span>
+                <span class="tag3d tag3d--violet" data-label="branch">Branch, head height</span>
+                <span class="tag3d tag3d--cyan" data-label="path">Clear path</span>
+                <span class="bubble" data-label="speech"><span class="bubble__wave"><i></i><i></i><i></i><i></i><i></i></span>“Step down, ahead.”</span>
+                <span class="tag3d tag3d--teal" data-label="charge">Charging</span>
+              </div>
+              <ul class="how__legend" aria-hidden="true">
+                <li><span class="sw sw--violet"></span>Head height</li>
+                <li><span class="sw sw--cyan"></span>Forward</li>
+                <li><span class="sw sw--teal"></span>Ground, left, right</li>
+              </ul>
+              <img class="how__fallback" src="assets/img/glasses-still.webp" width="1400" height="1155" alt="" loading="lazy" decoding="async">
+            </div>
+            <p class="caption how__caption">Illustration only. Final sensor selection, positions and fields of view will be set during engineering and industrial design.</p>
+          </div>
+
+          <ol class="steps">
+            <li class="step is-active" data-state="sense">
+              <span class="step__num" aria-hidden="true">01</span>
+              <h3 class="step__title"><span class="sr-only">Step 1: </span>Sense</h3>
+              <p class="step__text">Five Time-of-Flight depth sensors and a motion sensor build a live 3D picture of your surroundings.</p>
+              <p class="step__tag">5 depth sensors · 1 motion sensor</p>
+            </li>
+            <li class="step" data-state="understand">
+              <span class="step__num" aria-hidden="true">02</span>
+              <h3 class="step__title"><span class="sr-only">Step 2: </span>Understand</h3>
+              <p class="step__text">The glasses work out what is an obstacle, a step or a clear path, right on the device.</p>
+              <p class="step__tag">Processed on the glasses</p>
+            </li>
+            <li class="step" data-state="guide">
+              <span class="step__num" aria-hidden="true">03</span>
+              <h3 class="step__title"><span class="sr-only">Step 3: </span>Guide</h3>
+              <p class="step__text">You hear short, clear audio cues for direction and hazards.</p>
+              <p class="step__tag">Bone-conduction audio</p>
+            </li>
+            <li class="step" data-state="power">
+              <span class="step__num" aria-hidden="true">04</span>
+              <h3 class="step__title"><span class="sr-only">Step 4: </span>Stay powered</h3>
+              <p class="step__text">A charging case tops up the glasses during the day, by wireless charging or contacts.</p>
+              <p class="step__tag">Charging case</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TECHNOLOGY ============ -->
+    <section class="tech section" id="technology" aria-labelledby="tech-title">
+      <div class="container">
+        <header class="section-head section-head--split" data-reveal>
+          <div>
+            <h2 class="section-title" id="tech-title">How Audiosense sees the world.</h2>
+          </div>
+          <p class="section-lead">Audiosense does not rely on a camera to judge distance. It measures it, directly and many times a second, using time-of-flight depth sensing.</p>
+        </header>
+
+        <div class="tof" data-reveal>
+          <div class="tof__copy">
+            <h3 class="tof__title">Time-of-flight depth sensing, in plain language</h3>
+            <p>Each sensor sends out tiny pulses of invisible infrared light and times how long they take to bounce back from surfaces. Because the speed of light is known, that round-trip time converts directly into distance.</p>
+            <p>A single sensor does this across a grid of zones at once, so every frame is a small map of how far away things are, not just a flat picture. A 48&nbsp;×&nbsp;32 sensor returns 1,536 distance readings in each frame.</p>
+          </div>
+
+          <div class="tof__lab" data-tof>
+            <svg class="tof__svg" viewBox="0 0 640 200" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="tofBeam" x1="0" x2="1">
+                  <stop offset="0" stop-color="#3fdcf5" stop-opacity=".55"/>
+                  <stop offset="1" stop-color="#3fdcf5" stop-opacity=".08"/>
+                </linearGradient>
+              </defs>
+              <g class="tof__ruler"></g>
+              <rect x="70" y="92" width="520" height="16" rx="8" fill="url(#tofBeam)" class="tof__beam"/>
+              <g class="tof__sensor">
+                <rect x="18" y="72" width="52" height="56" rx="12"/>
+                <circle cx="56" cy="100" r="7"/>
+              </g>
+              <g class="tof__wall"><rect x="-6" y="40" width="12" height="120" rx="4"/></g>
+              <circle class="tof__pulse tof__pulse--out" cx="70" cy="100" r="7"/>
+              <circle class="tof__pulse tof__pulse--back" cx="70" cy="100" r="7"/>
+            </svg>
+
+            <div class="tof__controls">
+              <label class="tof__label" for="tof-distance">Distance to the object</label>
+              <input class="range" id="tof-distance" type="range" min="0.25" max="4" step="0.25" value="1.5" aria-describedby="tof-readout">
+            </div>
+            <p class="tof__readout" id="tof-readout">
+              <span><span class="tof__k">Distance</span> <output for="tof-distance" data-tof-d>1.50 m</output></span>
+              <span><span class="tof__k">Round trip</span> <output for="tof-distance" data-tof-t>10.0 ns</output></span>
+            </p>
+            <p class="formula"><span>distance</span> = <span>speed of light</span> × <span>round-trip time</span> ÷ 2</p>
+          </div>
+        </div>
+
+        <figure class="proof" data-reveal>
+          <div class="proof__frame">
+            <span class="proof__bar" aria-hidden="true"><i></i><i></i><i></i><span>prototype · live point cloud</span></span>
+            <picture>
+              <source type="image/webp" srcset="assets/img/prototype-cloud-1280.webp">
+              <img src="assets/img/prototype-cloud-1280.jpg" width="1280" height="244" loading="lazy" decoding="async"
+                   alt="Screenshot of our prototype software: a dense 3D point cloud in blue and green over a grid, with settings for IMU rotation and filtering.">
+            </picture>
+          </div>
+          <figcaption>
+            <p class="proof__claim">Our prototype already builds live 3D maps of its surroundings about 15 times per second.</p>
+            <p class="caption">From our prototype: a live 3D point cloud at about 15&nbsp;Hz, with IMU-assisted orientation and more than 60,000 accumulated points at a 10&nbsp;mm voxel setting. This shows prototype sensing and visualisation, not validated five-sensor wearable performance or safety effectiveness.</p>
+          </figcaption>
+        </figure>
+
+        <div class="split" data-reveal-group>
+          <article class="card card--split" data-spotlight>
+            <h3 class="card__title">On the glasses</h3>
+            <p class="card__text">Obstacle detection, proximity awareness, ground and head-height hazard alerts, basic directional guidance and motion awareness. These essential functions are processed locally, so they keep working without a phone or internet.</p>
+          </article>
+          <article class="card card--split" data-spotlight>
+            <h3 class="card__title">On your phone</h3>
+            <p class="card__text">Full GPS navigation and turn-by-turn guidance, destination search, emergency calls, location sharing, settings and firmware updates, using the extra processing power and connectivity of a smartphone.</p>
+          </article>
+        </div>
+
+        <details class="components" data-reveal>
+          <summary>
+            <span>Components evaluated in our prototype work</span>
+            <span class="components__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="components__body">
+            <table>
+              <caption class="sr-only">Components evaluated in our prototype work</caption>
+              <thead><tr><th scope="col">Component</th><th scope="col">Type</th><th scope="col">What it does</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">ams OSRAM TMF8829</th><td>ToF depth sensor, 48 × 32 zones</td><td>1,536 depth readings per frame</td></tr>
+                <tr><th scope="row">STMicroelectronics VL53L5CX</th><td>ToF depth sensor, 8 × 8 multizone</td><td>64 zones, compact and low power</td></tr>
+                <tr><th scope="row">BNO085</th><td>Inertial measurement unit</td><td>Orientation, motion tracking and sensor fusion</td></tr>
+                <tr><th scope="row">Nordic nRF54LM20B</th><td>Candidate wearable processor</td><td>Low-power processing, subject to engineering assessment</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ DESIGN ============ -->
+    <section class="design section" id="design" aria-labelledby="design-title">
+      <div class="container design__grid">
+        <figure class="design__media" data-clip-reveal>
+          <div class="design__photo">
+            <picture>
+              <source type="image/webp" srcset="assets/img/frame-640.webp 640w, assets/img/frame-1080.webp 1080w" sizes="(min-width: 960px) 50vw, 100vw">
+              <img src="assets/img/frame-1080.jpg" width="1080" height="1080" loading="lazy" decoding="async"
+                   alt="Concept render of the Audiosense frame: slim brushed-metal glasses on a wooden table next to a cup of coffee, with a small sensor on the bridge.">
+            </picture>
+            <button class="hotspot" type="button" style="--x:56.9%;--y:49.6%" aria-describedby="hs-forward" data-hotspot>
+              <span class="sr-only">Sensor on the bridge</span>
+            </button>
+            <span class="hotspot__tip" role="tooltip" id="hs-forward" style="--x:56.9%;--y:49.6%">Forward depth sensor, built into the bridge.</span>
+            <button class="hotspot" type="button" style="--x:22.4%;--y:56.2%" aria-describedby="hs-side" data-hotspot>
+              <span class="sr-only">Sensors on the side of the frame</span>
+            </button>
+            <span class="hotspot__tip hotspot__tip--left" role="tooltip" id="hs-side" style="--x:22.4%;--y:56.2%">Side depth sensors, part of the frame, not bolted on.</span>
+          </div>
+          <figcaption class="caption">Concept render of the Audiosense frame.</figcaption>
+        </figure>
+
+        <div class="design__copy">
+          <h2 class="section-title" id="design-title">Designed to look like glasses.</h2>
+          <p class="section-lead" data-reveal>Lightweight and balanced for all-day comfort. Sensors are discreetly built into the frame, and the controls are accessible by design. Audiosense should look like ordinary eyewear, not a medical device.</p>
+          <ul class="features" data-reveal-group>
+            <li><h3>Lightweight and balanced</h3><p>Weight is distributed for comfort over long days.</p></li>
+            <li><h3>Discreet sensing</h3><p>Sensors are integrated into the frame, not bolted on.</p></li>
+            <li><h3>Accessible controls</h3><p>Simple controls and clear audio status feedback.</p></li>
+            <li><h3>Everyday durability</h3><p>Designed for resistance to everyday conditions.</p></li>
+            <li><h3>Charging case</h3><p>A protective case with its own battery recharges the glasses on the go, with wireless or contact charging, USB-C and an optional wireless base station.</p></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DAILY LIFE ============ -->
+    <section class="daily section" id="daily-life" aria-labelledby="daily-title" data-theme="light">
+      <div class="container">
+        <header class="section-head section-head--split" data-reveal>
+          <div>
+            <h2 class="section-title" id="daily-title">Built around how you actually move.</h2>
+          </div>
+          <p class="section-lead">Press play to hear an example of each kind of cue. With headphones on, you'll also hear which side it comes from.</p>
+        </header>
+
+        <div class="daily__grid">
+          <figure class="daily__media" data-parallax>
+            <picture>
+              <source type="image/webp" srcset="assets/img/daily-560.webp 560w, assets/img/daily-857.webp 857w" sizes="(min-width: 960px) 40vw, 100vw">
+              <img src="assets/img/daily-857.jpg" width="857" height="1072" loading="lazy" decoding="async"
+                   alt="A man wearing smart glasses crosses a zebra crossing on a busy city street, holding a white cane. Bicycles and a yellow tram are behind him.">
+            </picture>
+            <figcaption class="caption">Concept render: everyday use.</figcaption>
+          </figure>
+
+          <ul class="scenarios" data-reveal-group>
+            <li class="scenario">
+              <div class="scenario__copy">
+                <h3>Kerbs and steps</h3>
+                <p>Spotting a kerb or step before you reach it.</p>
+              </div>
+              <button class="cue" type="button" data-cue="Step down, ahead." data-pan="0" data-tone="low">
+                <span class="cue__icon" aria-hidden="true"></span>
+                <span class="cue__text"><span class="sr-only">Play example cue: </span>“Step down, ahead.”</span>
+              </button>
+            </li>
+            <li class="scenario">
+              <div class="scenario__copy">
+                <h3>Head-height hazards</h3>
+                <p>Noticing an overhanging sign or branch at head height.</p>
+              </div>
+              <button class="cue" type="button" data-cue="Branch, head height." data-pan="0" data-tone="high">
+                <span class="cue__icon" aria-hidden="true"></span>
+                <span class="cue__text"><span class="sr-only">Play example cue: </span>“Branch, head height.”</span>
+              </button>
+            </li>
+            <li class="scenario">
+              <div class="scenario__copy">
+                <h3>Left, right, ahead</h3>
+                <p>Hearing which side an obstacle is on.</p>
+              </div>
+              <button class="cue" type="button" data-cue="Pole, on your left." data-pan="-0.9" data-tone="mid">
+                <span class="cue__icon" aria-hidden="true"></span>
+                <span class="cue__text"><span class="sr-only">Play example cue: </span>“Pole, on your left.”</span>
+              </button>
+            </li>
+            <li class="scenario">
+              <div class="scenario__copy">
+                <h3>Hands free</h3>
+                <p>Following directions while keeping your hands free for a cane, a guide dog, a bag or a rail.</p>
+              </div>
+              <button class="cue" type="button" data-cue="Turn right at the next crossing." data-pan="0.9" data-tone="nav">
+                <span class="cue__icon" aria-hidden="true"></span>
+                <span class="cue__text"><span class="sr-only">Play example cue: </span>“Turn right at the next crossing.”</span>
+              </button>
+            </li>
+            <li class="scenario">
+              <div class="scenario__copy">
+                <h3>Help when you need it</h3>
+                <p>Calling for help or sharing your location with a trusted contact, with the app connected.</p>
+              </div>
+              <button class="cue" type="button" data-cue="Sharing your location with your contact." data-pan="0" data-tone="nav">
+                <span class="cue__icon" aria-hidden="true"></span>
+                <span class="cue__text"><span class="sr-only">Play example cue: </span>“Sharing your location with your contact.”</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+        <p class="caption daily__note">Example cues use your device's own voice. They are for illustration and are not the final product audio.</p>
+      </div>
+      <div class="marquee" aria-hidden="true" data-marquee>
+        <div class="marquee__row"><span>Step down, ahead</span><i></i><span>Branch, head height</span><i></i><span>Pole, on your left</span><i></i><span>Turn right at the next crossing</span><i></i><span>Clear path</span><i></i><span>Step down, ahead</span><i></i><span>Branch, head height</span><i></i><span>Pole, on your left</span><i></i><span>Turn right at the next crossing</span><i></i><span>Clear path</span><i></i></div>
+        <div class="marquee__row marquee__row--outline"><span>Clear path</span><i></i><span>Turn right at the next crossing</span><i></i><span>Pole, on your left</span><i></i><span>Branch, head height</span><i></i><span>Step down, ahead</span><i></i><span>Clear path</span><i></i><span>Turn right at the next crossing</span><i></i><span>Pole, on your left</span><i></i><span>Branch, head height</span><i></i><span>Step down, ahead</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- ============ PROFESSIONALS ============ -->
+    <section class="pro section" id="professionals" aria-labelledby="pro-title">
+      <div class="container">
+        <div class="pro__panel" data-reveal>
+          <h2 class="pro__title" id="pro-title">O&amp;M trainers, rehabilitation centres, care organisations and municipalities.</h2>
+          <div class="pro__row">
+            <p class="pro__text">We're running pilots and gathering clinical evidence with Dutch partners, and we'd like to hear from you. Talk to us about training, evaluation and the route to ordering.</p>
+            <a class="btn btn--primary btn--lg" href="#join" data-intent="pilot" data-role="professional">
+              <span>Talk to our team</span>
+              <svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EVIDENCE AND SAFETY ============ -->
+    <section class="safety section" id="safety" aria-labelledby="safety-title">
+      <div class="container safety__grid">
+        <div class="safety__copy">
+          <h2 class="section-title" id="safety-title">A supplement, <em class="accent">not a substitute.</em></h2>
+          <p class="section-lead" data-reveal>Audiosense is designed as an aid for orientation and obstacle awareness. It does not replace a white cane or guide dog, and it is meant to work alongside the skills and tools you already use.</p>
+          <p class="safety__text" data-reveal>Safety performance will be validated through clinical evaluation before commercial use. CE marking is planned ahead of the Netherlands launch, and instructions for use will be published in Dutch, English and German.</p>
+        </div>
+
+        <div class="track" data-reveal>
+          <h3 class="track__title">Where we are today</h3>
+          <ol class="track__list">
+            <li class="track__item is-done">
+              <span class="track__state">Done</span>
+              <span class="track__name">Prototype sensing</span>
+              <span class="track__desc">Live 3D mapping at about 15&nbsp;Hz.</span>
+            </li>
+            <li class="track__item is-now">
+              <span class="track__state">Now</span>
+              <span class="track__name">Pilots with Dutch partners</span>
+              <span class="track__desc">Gathering evidence with wearers and professionals.</span>
+            </li>
+            <li class="track__item">
+              <span class="track__state">Next</span>
+              <span class="track__name">Clinical evaluation</span>
+              <span class="track__desc">Safety performance validated before commercial use.</span>
+            </li>
+            <li class="track__item">
+              <span class="track__state">Planned</span>
+              <span class="track__name">CE marking</span>
+              <span class="track__desc">Ahead of the Netherlands launch. Not yet obtained.</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PARTNERS ============ -->
+    <section class="partners section" id="partners" aria-labelledby="partners-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <h2 class="section-title" id="partners-title">Built with partners.</h2>
+        </header>
+        <ul class="cards cards--3" data-reveal-group>
+          <li class="card card--partner" data-spotlight>
+            <p class="card__kicker">Hardware development</p>
+            <p class="card__name">Spera Labs</p>
+          </li>
+          <li class="card card--partner" data-spotlight>
+            <p class="card__kicker">Certification and regulatory support</p>
+            <p class="card__name">Cyber Connects</p>
+          </li>
+          <li class="card card--partner card--pending" data-spotlight>
+            <p class="card__kicker">Clinical and user partners</p>
+            <p class="card__name card__name--muted">To be named once permission is confirmed.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ JOIN THE PILOT ============ -->
+    <section class="join section" id="join" aria-labelledby="join-title" tabindex="-1">
+      <div class="container join__grid">
+        <div class="join__copy">
+          <h2 class="section-title" id="join-title">Help shape Audiosense.</h2>
+          <p class="section-lead" data-reveal>Tell us how to reach you and whether you're a wearer, family member or professional. We'll only ask for what we need and never collect health information here.</p>
+        </div>
+
+        <div class="join__panel" data-reveal>
+          <form class="form" id="join-form" novalidate data-endpoint="">
+            <fieldset class="form__group">
+              <legend class="form__legend">I'd like to</legend>
+              <div class="segmented">
+                <input type="radio" id="intent-pilot" name="intent" value="pilot" checked>
+                <label for="intent-pilot">Join the pilot</label>
+                <input type="radio" id="intent-waitlist" name="intent" value="waitlist">
+                <label for="intent-waitlist">Join the waiting list</label>
+              </div>
+            </fieldset>
+
+            <div class="form__row">
+              <div class="field">
+                <label class="field__label" for="f-name">Name</label>
+                <input class="field__input" id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-error">
+                <p class="field__error" id="f-name-error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="f-email">Email</label>
+                <input class="field__input" id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-error">
+                <p class="field__error" id="f-email-error" hidden></p>
+              </div>
+            </div>
+
+            <fieldset class="form__group" aria-describedby="f-role-error">
+              <legend class="form__legend">I am a</legend>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="role" value="wearer" required><span>Wearer</span></label>
+                <label class="choice"><input type="radio" name="role" value="family"><span>Family member or carer</span></label>
+                <label class="choice"><input type="radio" name="role" value="professional"><span>Professional</span></label>
+              </div>
+              <p class="field__error" id="f-role-error" hidden></p>
+            </fieldset>
+
+            <div class="form__foot">
+              <p class="form__note">We use these details only to contact you about Audiosense. <a href="#" data-soon>Privacy notice</a></p>
+              <button class="btn btn--primary btn--lg form__submit" type="submit">
+                <span data-submit-label>Join the pilot</span>
+                <svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+          </form>
+
+          <div class="form-success" hidden tabindex="-1" data-form-success>
+            <span class="form-success__mark" aria-hidden="true"></span>
+            <h3>Thank you. You're on the list.</h3>
+            <p>We'll be in touch by email about next steps. You can reply at any time to ask us to remove your details.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="site-footer__word" aria-hidden="true">Audiosense</p>
+      <div class="site-footer__row">
+        <nav aria-label="Footer">
+          <ul class="footer-links">
+            <li><a href="#" data-soon>Accessibility statement</a></li>
+            <li><a href="#" data-soon>Privacy</a></li>
+            <li><a href="#" data-soon>Cookies</a></li>
+            <li><a href="#join">Contact</a></li>
+          </ul>
+        </nav>
+        <ul class="lang" aria-label="Language">
+          <li><a href="#" hreflang="nl" lang="nl" data-soon><span aria-hidden="true">NL</span><span class="sr-only">Nederlands</span></a></li>
+          <li><a href="#top" aria-current="true"><span aria-hidden="true">EN</span><span class="sr-only">English</span></a></li>
+          <li><a href="#" hreflang="de" lang="de" data-soon><span aria-hidden="true">DE</span><span class="sr-only">Deutsch</span></a></li>
+        </ul>
+      </div>
+      <div class="site-footer__legal">
+        <p>AudioSenseX B.V. (in formation), Den Haag, the Netherlands.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+</body>
+</html>
